@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Jewellery Billing PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {font-family:Arial;margin:0;background:#f2f2f2;}
+.header{background:#7b0000;color:white;padding:12px;text-align:center;}
+.tabs button{padding:10px;margin:5px;border:none;cursor:pointer;}
+.container{padding:15px;}
+input{padding:8px;margin:5px;}
+button{padding:8px 12px;cursor:pointer;}
+table{width:100%;border-collapse:collapse;margin-top:10px;}
+th,td{border:1px solid #ccc;padding:8px;text-align:center;}
+.card{background:white;padding:10px;margin:5px;display:inline-block;}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h2>Jewellery Billing PRO</h2>
+</div>
+
+<div class="tabs">
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('bill')">Naya Bill</button>
+<button onclick="show('purchase')">Purani Kharidari</button>
+<button onclick="show('jama')">Bakaya Jama</button>
+<button onclick="show('saved')">Saved</button>
+</div>
+
+<div class="container">
+
+<!-- Dashboard -->
+
+<div id="dashboard">
+<div class="card">Today Sales: ₹<span id="sales">0</span></div>
+<div class="card">Total Entries: <span id="count">0</span></div>
+</div>
+
+<!-- Bill -->
+
+<div id="bill" style="display:none">
+<h3>Naya Bill</h3>
+<input id="b_name" placeholder="Name">
+<input id="b_mobile" placeholder="Mobile">
+<input id="b_item" placeholder="Item">
+<input id="b_weight" placeholder="Weight">
+<input id="b_rate" placeholder="Rate">
+<button onclick="add('Bill')">Save</button>
+</div>
+
+<!-- Purchase -->
+
+<div id="purchase" style="display:none">
+<h3>Purani Kharidari</h3>
+<input id="p_name" placeholder="Name">
+<input id="p_mobile" placeholder="Mobile">
+<input id="p_desc" placeholder="Description">
+<input id="p_weight" placeholder="Weight">
+<input id="p_rate" placeholder="Rate">
+<button onclick="add('Purchase')">Save</button>
+</div>
+
+<!-- Jama -->
+
+<div id="jama" style="display:none">
+<h3>Bakaya Jama</h3>
+<input id="j_name" placeholder="Name">
+<input id="j_mobile" placeholder="Mobile">
+<input id="j_cash" placeholder="Cash">
+<input id="j_gold" placeholder="Gold gm">
+<input id="j_silver" placeholder="Silver gm">
+<button onclick="add('Jama')">Save</button>
+</div>
+
+<!-- Saved -->
+
+<div id="saved" style="display:none">
+<h3>Saved Records</h3>
+<input id="search" placeholder="Search" onkeyup="render()">
+<table id="table"></table>
+</div>
+
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("data")||"[]");
+
+function show(id){
+["dashboard","bill","purchase","jama","saved"].forEach(x=>{
+document.getElementById(x).style.display="none";
+});
+document.getElementById(id).style.display="block";
+render();
+}
+
+function add(type){
+let entry={type,date:new Date().toLocaleDateString()};
+
+if(type=="Bill"){
+entry.name=b_name.value;
+entry.mobile=b_mobile.value;
+entry.amount=b_weight.value*b_rate.value;
+}
+if(type=="Purchase"){
+entry.name=p_name.value;
+entry.mobile=p_mobile.value;
+entry.amount=p_weight.value*p_rate.value;
+}
+if(type=="Jama"){
+entry.name=j_name.value;
+entry.mobile=j_mobile.value;
+entry.amount=Number(j_cash.value||0)+(j_gold.value*12000)+(j_silver.value*200);
+}
+
+data.push(entry);
+localStorage.setItem("data",JSON.stringify(data));
+render();
+alert("Saved!");
+}
+
+function render(){
+let table=document.getElementById("table");
+if(!table) return;
+
+let s=search.value.toLowerCase();
+table.innerHTML="<tr><th>Name</th><th>Mobile</th><th>Type</th><th>Amount</th><th>Date</th><th>Print</th></tr>";
+
+let total=0;
+
+data.forEach((d,i)=>{
+if(s && !d.name.toLowerCase().includes(s)) return;
+
+total+=Number(d.amount);
+
+let r=table.insertRow();
+r.insertCell(0).innerText=d.name;
+r.insertCell(1).innerText=d.mobile;
+r.insertCell(2).innerText=d.type;
+r.insertCell(3).innerText=d.amount;
+r.insertCell(4).innerText=d.date;
+r.insertCell(5).innerHTML=`<button onclick="printBill(${i})">Print</button>`;
+});
+
+document.getElementById("sales").innerText=total;
+document.getElementById("count").innerText=data.length;
+}
+
+function printBill(i){
+let d=data[i];
+let w=window.open();
+w.document.write(`
+<h2>ESTIMATE</h2>
+<hr>
+Name: ${d.name}<br>
+Mobile: ${d.mobile}<br>
+Type: ${d.type}<br>
+Amount: ₹${d.amount}<br>
+Date: ${d.date}
+<hr>
+Thank You!
+`);
+w.print();
+}
+
+render();
+</script>
+
+</body>
+</html>
